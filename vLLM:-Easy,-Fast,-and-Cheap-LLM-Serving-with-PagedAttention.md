@@ -1,0 +1,19 @@
+https://blog.vllm.ai/2023/06/20/vllm.html
+
+LLM은 모든 산업 분야에서 우리가 AI 를 사용하는 방법을 완전히 바꿀 것이다. 하지만 이런 모델을 서빙하는 것은 쉽지 않은 일이며, 비싼 하드웨어에서도 놀라울 정도로 느리다. vLLM은 LLM 추론을 빠르게 하기 위한 오픈소스 라이브러리이다.
+
+vLLM은 **PagedAttention** 이라는 새로운 attention 알고리즘을 사용한다. 이 알고리즘은 attention key와 value를 효과적으로 관리한다.
+
+HuggingFace Transformer에 비교해 24배의 성능을 낸다. 
+
+HuggingFace Text Generation Inference (TGI) 보다 성능이 좋다 (3.5배 throughput)
+
+## The Secret Sauce: PagedAttention
+
+In vLLM, we identify that the performance of LLM serving is bottlenecked by memory. In the autoregressive decoding process, all the input tokens to the LLM produce their attention key and value tensors, and these tensors are kept in GPU memory to generate next tokens. These cached key and value tensors are often referred to as KV cache. The KV cache is
+
+* *Large*: Takes up to 1.7GB for a single sequence in LLaMA-13B.
+* *Dyanmic*: Its size depends on the sequence length, which is highly variable and unpredictable. As a result, efficiently managing the KV cache presents a significant challenge. We find that existing systems waste 60% - 80% of memory due to fragmentation and over-reservation.
+
+To address this problem, we introduce **PagedAttention**, an attention algorithm inspired by the classic idea of virtual memory and paging in operating systems. Unlike the traditional attention algorithms, PagedAttention allows storing continuous keys and values in non-contiguous memory space. Specifically, PagedAttention partitions the KV cache of each sequence into blocks, each block containing the keys and values for a fixed number of tokens. During the attention computation, the PagedAttention kernel identifies and fetches these blocks efficiently.
+
