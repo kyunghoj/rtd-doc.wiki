@@ -69,3 +69,22 @@ environment. If either you have a different CUDA version or you want to use an
 existing PyTorch installation, you need to build vLLM from source. See below
 for instructions.
 
+### Installation with ROCm
+
+https://docs.vllm.ai/en/latest/getting_started/amd-installation.html
+
+Docker image ([`Dockerfile.rocm`를 빌드하고, 그 안에서 vLLM 을 빌드하게 함. 일단 빌드를 할 수는 있겠지만, 훨씬 불편하지 않을까?
+
+### Installation with Neuron
+
+https://docs.vllm.ai/en/latest/getting_started/neuron-installation.html
+
+> vLLM 0.3.3 onwards supports model inferencing and serving on AWS
+> Trainium/Inferentia with Neuron SDK. At the moment Paged Attention is not
+> supported in Neuron SDK, but naive continuous batching is supported in
+> transformers-neuronx. Data types currently supported in Neuron SDK are FP16 and
+> BF16.
+
+PagedAttention은 Neuron SDK 에서 지원되지 않는다. 
+
+
